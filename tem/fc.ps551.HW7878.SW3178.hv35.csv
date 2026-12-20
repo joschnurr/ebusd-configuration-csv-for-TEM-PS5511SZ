@@ -2,17 +2,45 @@
 #,PS551,PS551,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 *r,PS551,,,,FC,0900,,,,,,,,,,,,,,,,,,,,,,,,,
 #
-r,,TPU_temperature,Pufferunten,,,,a8f502,Temp_Puffer_unten,,SIN,10,°C,
-r,,TBU_temperature,Pufferoben,,,,40f502,Temp_Puffer_oben,,SIN,10,°C,
-r,,TFK_temperature,TempZusatzkessel,,,,80f502,Temp_HolzOfen,,SIN,10,°C,
-r,,TKO_temperature,Temperatur Dach,,,,a2f502,Temperatur_Dach,,SIN,10,°C
-r,,TKR_temperature,Dach_Kollektor_Ruecklauf,,,,50f502,Ruecklauf_Solar_Dach,,SIN,10,°C,
-r,,TKO_MAX_temperature,Temp_Kollektor_oben_MAX,,,,2CF602,TKO_MAX_temperature,,SIN,10,°C,,,,,,,,,,,,,,,,,,,
-r,,D_KOL_ON,Überhöhung Kollektor zu Ladeziel Ein,,,,DEF502,Charging_Target_DeltaTemp_Collector_On,,UIN,10,K,
-r,,D_KOL_OFF,Überhöhung Kollektor zu Ladeziel Aus,,,,E0F502,Charging_Target_DeltaTemp_Collector_Off,,UIN,10,K,
-r,,PS_m_Speed_power_factor,mittlere Leistung Solarpumpe,,,,E4F502,PS_Average_Speed,,UIN,10,%,
-r,,Betriebsart,Betriebsmodus,,,,96F402,Operating_Mode,,UIN,0=off;1=manual;2=auto,,
-r,,PS_Speed_power_factor,Solarpumpe aktuelle Leistung,,,,28F502,PS_Actual_Speed,,UIN,10,%
-r,,Solar_Act_Power,Solarleistung aktuell,,,,E8F502,Solar_Actual_Power,,UIN,10,kW,
-r,,Solar_Tot_Yield,Solarertrag total,,,,ECF502,Solar_Total_Yield,,UIN,,kWh,,,
-r,,PS_gesamt_h_total_increasing,Betriebsstunden Solarpumpe,,,,EEF502,PS_Operating_Hours,,UIN,,h,,,,,
+# VORSCHLAG v4 (17.08.2026, nach UBP-Analyse — Beleg in
+# docs/ebus-optimierung/register-zuordnung.md, Abschnitt "Auswertung 13.08."):
+# - F5EA entpuppt: VIG-IMPULSZAEHLER (Saegezahn modulo ~3600), KEIN Volumenstrom -> umbenannt
+# - F5E2 entpuppt: Drehzahl-STELLWERT-Spiegel, KEIN Einsteller "Start-Drehzahl" -> umbenannt, r5
+# - F622 bleibt Kandidat (Leistungs- und Konstanten-These widerlegt, Deutung offen)
+# - F690 = UBP-Umschaltventil (X1.3, Ladezone oben/unten) — 17.08. per Ladeverhalten belegt
+# ACHTUNG: Umbenennungen aendern die MQTT-Topics -> die manuellen Sensoren in
+# ha-config/mqtt_sensor.yaml (Block "eBUS-Register-Projekt") mit anpassen!
+#
+# --- Bestand (unveraendert) ---
+r5,,TPU_temperature,Pufferunten,,,,a8f502,Temp_Puffer_unten,,SIN,10,°C,
+r5,,TBU_temperature,Pufferoben,,,,40f502,Temp_Puffer_oben,,SIN,10,°C,
+r5,,TFK_temperature,TempZusatzkessel,,,,80f502,Temp_HolzOfen,,SIN,10,°C,
+r5,,TKO_temperature,Temperatur Dach,,,,a2f502,Temperatur_Dach,,SIN,10,°C
+# 21.11.2026: TKR liegt auf F616 (Hex-Scan, Display 20,1-20,3 = Bus 20,1-20,2; Aug.-Scan 79,2). Alte Adresse F550 lieferte konstant 0 (vermutl. Kollektor2-Feld, bei HV35 unbenutzt).
+r5,,TKR_temperature,Dach_Kollektor_Ruecklauf,,,,16f602,Ruecklauf_Solar_Dach,,SIN,10,°C,
+r5,,TKO_MAX_temperature,Temp_Kollektor_oben_MAX,,,,2CF602,TKO_MAX_temperature,,SIN,10,°C,,,,,,,,,,,,,,,,,,,
+r9,,D_KOL_ON,Überhöhung Kollektor zu Ladeziel Ein,,,,DEF502,Charging_Target_DeltaTemp_Collector_On,,UIN,10,K,
+r9,,D_KOL_OFF,Überhöhung Kollektor zu Ladeziel Aus,,,,E0F502,Charging_Target_DeltaTemp_Collector_Off,,UIN,10,K,
+r5,,PS_m_Speed_power_factor,mittlere Leistung Solarpumpe,,,,E4F502,PS_Average_Speed,,UIN,10,%,
+r5,,Betriebsart,Betriebsmodus,,,,96F402,Operating_Mode,,UIN,0=off;1=manual;2=auto,,
+r5,,PS_Speed_power_factor,Solarpumpe aktuelle Leistung,,,,28F502,PS_Actual_Speed,,UIN,10,%
+r5,,Solar_Act_Power,Solarleistung aktuell,,,,E8F502,Solar_Actual_Power,,UIN,10,kW,
+r5,,Solar_Tot_Yield,Solarertrag total,,,,ECF502,Solar_Total_Yield,,UIN,,kWh,,,
+r9,,PS_gesamt_h_total_increasing,Betriebsstunden Solarpumpe,,,,EEF502,PS_Operating_Hours,,UIN,,h,,,,,
+#
+# --- Einsteller (bestaetigt, traege) ---
+r9,,PS_Drehzahl_Minimum,Mindestdrehzahl Solarpumpe (Einsteller 3),,,,7AF502,PS_Min_Speed,,UIN,,%,
+r9,,Kollektor_Temp_Minimum,Kollektor-Minimaltemperatur (Einsteller 2),,,,7EF502,Collector_Min_Temp,,UIN,10,°C,
+r9,,Puffer_Temp_Sollwert,Puffer-Sollwert (Einsteller 18),,,,D4F502,Buffer_Setpoint,,UIN,10,°C,
+r9,,Zusatzk_Diff_Aus,Zusatzkessel Differenz Aus (Einsteller 30),,,,2EF502,Boiler_Diff_Off,,UIN,10,K,
+r9,,Zusatzk_Temp_Minimum,Zusatzkessel-Minimaltemperatur (Einsteller 27),,,,9CF602,Boiler_Min_Temp,,UIN,10,°C,
+r9,,TFK_Mittelwert,Holzofen 10min-Gleitmittel (Funktion 10.14.4),,,,86F502,TFK_Average,,SIN,10,°C,
+#
+# --- Entpuppte Register (13.08. aus Daten belegt) ---
+r5,,PS_Stellwert,Drehzahl-Stellwert-Spiegel (KEIN Einsteller; redundant zu PS_Actual_Speed aber feiner),,,,E2F502,PS_Setpoint_Speed,,UIN,10,%,
+r5,,VIG_Impulszaehler,VIG-Impulszaehler Saegezahn modulo ~3600 (KEIN Momentan-Volumenstrom; Rate ~3/s bei 100% Pumpe),,,,EAF502,VIG_Pulse_Counter,,UIN,,,
+#
+# --- Verbleibende Kandidaten (Deutung offen) ---
+r5,,Kandidat_Leistung,Deutung OFFEN: oszilliert in 50er-Schritten 3800-8400 friert nachts ein — weder Leistung noch Konstante,,,,22F602,Candidate_Power,,UIN,,,
+r5,,UBP_Ventil,UBP-Umschaltventil X1.3 Ladezone Puffer: 0=unten laden 1=oben laden (bestaetigt 17.08. via Ladeverhalten; Regler entscheidet nur alle 2 h),,,,90F602,UBP_Valve,,UIN,,,
+r9,,Regler_Uhr_Minuten,Minutenzaehler der Regleruhr (geht ~10-18 min nach),,,,F0F502,Clock_Minutes,,UIN,,min,
