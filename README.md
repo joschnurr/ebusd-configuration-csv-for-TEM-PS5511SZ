@@ -92,3 +92,7 @@ alle Messages Sensoren an. Fehlende lassen sich als MQTT-Sensoren auf `ebusd/PS5
 - Die Regleruhr geht 10–18 Minuten nach.
 
 Hinweise und Ergänzungen, auch für andere Hydraulikvarianten, sind als Issue willkommen.
+
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE).
